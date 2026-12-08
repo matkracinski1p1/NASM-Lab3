@@ -1,38 +1,43 @@
 global _start
 
 section .data
-    wynik db '0', 10       ; Cyfra i znak nowej linii.
+    array1 dq 3, 4, 1, 2, 5
+    array2 dq 1, 2, 3, 4, 5
+
+section .bss
+    result_array resq 5
 
 section .text
 _start:
-    ; Dodaj dwie liczby.
-    mov rax, 3
-    add rax, 4
+    mov rdi, array1
+    mov rsi, array2
+    mov rdx, result_array
+    mov rcx, 5
+    call add_arrays
 
-    ; Zamien wynik 0–9 na znak ASCII.
-    add al, '0'
-    mov [wynik], al
-
-    ; Wypisz wynik — wersja 64-bitowa.
-    mov rax, 1             ; Numer wywolania write.
-    mov rdi, 1             ; Standardowe wyjscie.
-    mov rsi, wynik         ; Adres tekstu.
-    mov rdx, 2             ; Cyfra i nowa linia.
-    syscall
-
-    ; Odpowiednik dla interfejsu 32-bitowego:
-    ; mov eax, 4           ; Numer wywolania write.
-    ; mov ebx, 1           ; Standardowe wyjscie.
-    ; mov ecx, wynik       ; Adres tekstu — 32 bity.
-    ; mov edx, 2           ; Cyfra i nowa linia.
-    ; int 0x80
-
-    ; Zakoncz program — wersja 64-bitowa.
+    ; Zakoncz program.
     mov rax, 60            ; Numer wywolania exit.
     mov rdi, 0             ; Kod zakonczenia — sukces.
     syscall
 
-    ; Odpowiednik dla interfejsu 32-bitowego:
-    ; mov eax, 1           ; Numer wywolania exit.
-    ; mov ebx, 0           ; Kod zakonczenia — sukces.
-    ; int 0x80
+; Argumenty:
+;   rdi — adres pierwszej tablicy
+;   rsi — adres drugiej tablicy
+;   rdx — adres tablicy wynikowej
+;   rcx — liczba elementow
+add_arrays:
+    cmp rcx, 0             ; Jesli liczba elementow == 0, zakoncz od razu.
+    je .done
+
+.loop:
+    mov rax, [rdi]         ; Odczytaj element z pierwszej tablicy.
+    add rax, [rsi]         ; Dodaj element z drugiej tablicy.
+    mov [rdx], rax         ; Zapisz wynik do tablicy wynikowej.
+
+    add rdi, 8             ; Przejdz do kolejnego elementu (8 bajtow).
+    add rsi, 8
+    add rdx, 8
+    loop .loop             ; Zmniejsz rcx i powtorz, jesli rcx != 0.
+
+.done:
+    ret
